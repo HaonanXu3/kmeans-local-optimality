@@ -1,0 +1,1340 @@
+
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[a4paper,margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\setlength{\columnsep}{0.25in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+% allow the full-page result figure to sit at the top of a page
+\renewcommand{\topfraction}{0.99}
+\renewcommand{\textfraction}{0.02}
+\renewcommand{\floatpagefraction}{0.85}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\WCSS}{\mathrm{WCSS}}
+
+\title{\textbf{On the Local Optimality of Lloyd's
+		Algorithm for K-Means Clustering}}
+
+\author{
+	Haonan Xu 123090683\\
+	The Chinese University of Hong Kong, Shenzhen
+}
+
+\date{}
+
+\begin{document}
+
+\twocolumn[
+	\maketitle
+	\begin{abstract}
+		The K-means algorithm is a widely used method for
+		partitioning data into clusters by minimizing the
+		within-cluster sum of squares. Although Lloyd's
+		algorithm is guaranteed to converge after a finite
+		number of iterations under standard assumptions,
+		convergence does not necessarily imply local
+		optimality. This report investigates the distinction
+		between algorithmic convergence and different
+		notions of local optimality in K-means clustering.
+		We review the development of K-means algorithms
+		and their convergence properties, introduce the
+		continuous and discrete definitions of local
+		optimality, and discuss recent modifications that
+		provide stronger guarantees. Particular attention
+		is given to the limitations of one-point local
+		optimality and the development of two-point local
+		optimality.
+	\end{abstract}
+	\vspace{0.3cm}
+	]
+
+\section{Introduction}
+	% =================================================
+	
+	K-means clustering is one of the most fundamental
+	and widely used methods in unsupervised learning.
+	Its objective is to partition a dataset into a
+	prespecified number of clusters such that the
+	within-cluster sum of squares (WCSS) is minimized.
+	The origins of the method can be traced to the
+	early work of MacQueen \cite{MacQueen1967}, while
+	Lloyd's formulation of least-squares quantization
+	provided a systematic iterative procedure for
+	obtaining cluster centers \cite{Lloyd1982}.
+	Subsequent work by Hartigan and Wong
+	\cite{HartiganWong1979} developed an efficient
+	transfer algorithm that improves a clustering by
+	moving individual observations between clusters.
+	These approaches established the foundation of
+	modern K-means algorithms.
+	
+	Despite its simplicity and computational
+	efficiency, the K-means problem is a nonconvex
+	optimization problem. Finding a globally optimal
+	solution is computationally difficult in general,
+	and the problem has been shown to be NP-hard
+	\cite{Aloise2009}. Consequently, practical
+	algorithms typically rely on iterative procedures
+	that seek satisfactory solutions rather than
+	guaranteeing global optimality. The performance
+	of these algorithms is also sensitive to their
+	initialization. For example, Arthur and
+	Vassilvitskii \cite{Arthur2007} proposed the
+	K-means++ initialization method, which provides
+	a theoretically motivated strategy for selecting
+	initial cluster centers. Ostrovsky et al.
+	\cite{Ostrovsky2006} further studied the
+	effectiveness of Lloyd-type methods and established
+	performance guarantees under suitable
+	clusterability assumptions.
+	
+	A central theoretical question concerns the
+	relationship between convergence and local
+	optimality. Lloyd's algorithm alternates between
+	assigning each data point to its nearest cluster
+	center and updating each center to the mean of
+	its assigned observations. Each iteration
+	non-increases the objective function, and the
+	algorithm terminates when the cluster assignments
+	no longer change. However, such convergence only
+	indicates that the alternating update procedure
+	has reached a fixed point. It does not immediately
+	establish that no alternative reassignment of
+	data points can further reduce the objective
+	function.
+	
+	The convergence properties of K-means have been
+	investigated from several perspectives.
+	Pollard \cite{Pollard1981} studied the statistical
+	consistency of K-means clustering, while Bottou
+	and Bengio \cite{Bottou1994} examined its
+	convergence behavior through connections with
+	gradient-based optimization. Selim and Ismail
+	\cite{selim1984} formulated K-means as a
+	nonconvex mathematical programming problem and
+	established finite convergence results for
+	K-means-type algorithms. Their work also
+	investigated conditions related to local
+	optimality. Nevertheless, finite convergence and
+	local optimality are distinct properties, and
+	the relationship between them requires more
+	careful examination.
+	
+	The distinction becomes particularly important
+	when considering alternative local search
+	procedures. Hartigan and Wong's transfer
+	algorithm \cite{HartiganWong1979}, for example,
+	attempts to improve a clustering by transferring
+	individual observations between clusters.
+	Kanungo et al. \cite{Kanungo2004} considered a
+	different local search strategy based on
+	exchanging cluster centers and established an
+	approximation guarantee for their method.
+	These approaches illustrate that the quality
+	of a clustering depends not only on whether an
+	algorithm has converged, but also on the
+	neighborhood of possible modifications that
+	the algorithm examines.
+	
+	Another important extension is the use of
+	Bregman divergences as a generalization of
+	squared Euclidean distance. Banerjee et al.
+	\cite{banerjee2005} developed hard and soft
+	clustering algorithms based on Bregman
+	divergences, establishing a unified framework
+	that includes several classical clustering
+	methods. Their algorithms retain the
+	monotonic-decrease property of the clustering
+	objective. However, monotonic descent alone
+	does not establish that the final solution is
+	locally optimal with respect to every possible
+	reassignment.
+	
+	More recently, Li et al. \cite{li2025}
+	revisited the local optimality guarantees of
+	K-means algorithms. They identified a gap in
+	the classical convergence argument and
+	demonstrated that a fixed point of Lloyd's
+	algorithm need not satisfy certain local
+	optimality conditions. To investigate this
+	issue more precisely, they introduced two
+	notions of local optimality: continuous local
+	optimality (C-local) and discrete local
+	optimality (D-local). They also proposed
+	modified K-means algorithms that guarantee
+	convergence to solutions satisfying these
+	conditions. Their framework applies not only
+	to squared Euclidean distance but also to
+	general Bregman divergences.
+	
+	Although D-local optimality rules out
+	improvements obtained by moving a single
+	observation, it does not necessarily exclude
+	improvements involving multiple observations
+	simultaneously. This motivates a stronger
+	notion of local optimality. Lyu et al.
+	\cite{lyu2026} recently introduced
+	$r$-point local optimality and focused on
+	the two-point case. Their work demonstrates
+	that even a D-local solution may admit an
+	improving reassignment involving two data
+	points. They further proposed a boundary-point
+	screening method to identify potentially
+	improving pairs efficiently.
+	
+	Motivated by these developments, this report
+	investigates the relationship between the
+	convergence of Lloyd's algorithm and different
+	levels of local optimality. In particular,
+	we focus on the limitations of one-point
+	local optimality and examine how simultaneous
+	reassignments of multiple data points can
+	further improve a clustering. The objective
+	is to develop a clearer understanding of
+	the theoretical guarantees provided by
+	K-means algorithms and the limitations
+	of these guarantees.
+	
+	% =================================================
+	\section{Preliminaries}
+	% =================================================
+	
+	\subsection{Problem Formulation}
+	
+	Let
+	\[
+	X=\{x_1,x_2,\ldots,x_N\}\subset\mathbb{R}^d
+	\]
+	be a dataset consisting of $N$ data points.
+	The objective of K-means clustering is to
+	partition $X$ into $K$ nonempty, disjoint
+	clusters
+	\[
+	\mathcal{C}=\{C_1,C_2,\ldots,C_K\},
+	\]
+	such that
+	\[
+	\bigcup_{k=1}^{K}C_k=X,
+	\qquad
+	C_i\cap C_j=\varnothing
+	\quad (i\neq j).
+	\]
+	
+	For a given partition, the center of cluster
+	$C_k$ is defined as its arithmetic mean:
+	\[
+	\mu_k=\frac{1}{|C_k|}
+	\sum_{x_i\in C_k}x_i.
+	\]
+	
+	The K-means objective function, also known as
+	the within-cluster sum of squares (WCSS), is
+	\begin{equation}
+		\label{eq:wcss}
+		J(\mathcal{C})
+		=
+		\sum_{k=1}^{K}
+		\sum_{x_i\in C_k}
+		\|x_i-\mu_k\|_2^2.
+	\end{equation}
+	
+	The optimization problem is therefore
+	\begin{equation}
+		\label{eq:kmeans_problem}
+		\min_{\mathcal{C}} J(\mathcal{C}),
+	\end{equation}
+	where the minimization is taken over all
+	valid partitions into $K$ nonempty clusters.
+	
+	It is convenient to represent the cluster
+	assignments using a binary assignment matrix
+	$P\in\{0,1\}^{K\times N}$, where
+	\[
+	p_{ki}=
+	\begin{cases}
+		1, & \text{if }x_i\in C_k,\\
+		0, & \text{otherwise}.
+	\end{cases}
+	\]
+	Each data point is assigned to exactly one
+	cluster, so that
+	\[
+	\sum_{k=1}^{K}p_{ki}=1,
+	\qquad i=1,\ldots,N.
+	\]
+	
+	Using this representation, the objective
+	function can be written as
+	\begin{equation}
+		\label{eq:assignment_objective}
+		f(P,C)
+		=
+		\sum_{k=1}^{K}
+		\sum_{i=1}^{N}
+		p_{ki}\|x_i-c_k\|_2^2,
+	\end{equation}
+	where $C=(c_1,\ldots,c_K)$ denotes the
+	collection of cluster centers.
+	
+	For a fixed assignment matrix $P$, the
+	optimal center of each nonempty cluster is
+	its arithmetic mean. Consequently, we can
+	eliminate the center variables and define
+	the reduced objective function
+	\begin{equation}
+		\label{eq:reduced_objective}
+		F(P)=\min_C f(P,C).
+	\end{equation}
+	
+	This formulation is useful because it
+	expresses the clustering objective entirely
+	in terms of the assignment variables.
+	
+	Lloyd's algorithm alternates the assignment step
+	with the centroid update step, and terminates at a
+	fixed point of this alternating procedure; it is
+	described in Section~\ref{sec:lloyd} below.
+	
+	\subsection{Bregman Divergences}
+	
+	The squared Euclidean distance used in
+	classical K-means is one particular
+	dissimilarity measure. Banerjee et al.
+	\cite{banerjee2005} generalized the
+	clustering framework by considering
+	Bregman divergences.
+	
+	Let $\phi:\mathbb{R}^d\rightarrow\mathbb{R}$
+	be a differentiable strictly convex
+	function. The Bregman divergence generated
+	by $\phi$ is defined as
+	\begin{equation}
+		\label{eq:bregman}
+		D_{\phi}(x,y)
+		=
+		\phi(x)-\phi(y)
+		-\langle\nabla\phi(y),x-y\rangle.
+	\end{equation}
+	
+	A Bregman divergence is generally
+	asymmetric and does not necessarily satisfy
+	the triangle inequality. Nevertheless,
+	it provides a flexible framework for
+	measuring dissimilarity between data points.
+	
+	For example, choosing
+	\[
+	\phi(x)=\|x\|_2^2
+	\]
+	gives
+	\[
+	D_{\phi}(x,y)=\|x-y\|_2^2.
+	\]
+	Thus, the classical K-means objective is
+	a special case of Bregman clustering.
+	
+	For a fixed assignment matrix, the optimal
+	cluster center under a Bregman divergence
+	is still the arithmetic mean of the
+	assigned data points, provided the
+	corresponding assumptions on the domain
+	are satisfied \cite{banerjee2005,li2025}.
+	
+	The generalized clustering objective can
+	therefore be expressed as
+	\begin{equation}
+		\label{eq:bregman_objective}
+		f(P,C)
+		=
+		\sum_{k=1}^{K}
+		\sum_{i=1}^{N}
+		p_{ki}D_{\phi}(x_i,c_k).
+	\end{equation}
+	
+	This generalization is important because
+	the local optimality framework developed
+	for K-means can also be studied under
+	more general Bregman divergences.
+	
+	\subsection{Continuous Relaxation and
+		Local Optimality}
+	
+	To distinguish different notions of local
+	optimality, it is useful to consider a
+	continuous relaxation of the assignment
+	matrix.
+	
+	In the original K-means problem, each
+	assignment variable is binary:
+	\[
+	p_{ki}\in\{0,1\}.
+	\]
+	In the continuous relaxation, this
+	constraint is replaced by
+	\[
+	p_{ki}\geq 0,
+	\qquad
+	\sum_{k=1}^{K}p_{ki}=1.
+	\]
+	
+	The feasible set of the relaxed problem
+	is therefore
+	\begin{equation}
+		\label{eq:continuous_set}
+		S_2=
+		\left\{
+		P\in\mathbb{R}^{K\times N}:
+		p_{ki}\geq0,\;
+		\sum_{k=1}^{K}p_{ki}=1
+		\right\}.
+	\end{equation}
+	
+	The original feasible set of hard
+	assignments, denoted by $S_1$, consists
+	of the extreme points of $S_2$.
+	
+	For a fixed assignment matrix $P$, define
+	the reduced objective function
+	\[
+	F(P)=\min_C f(P,C).
+	\]
+	As established by Selim and Ismail
+	\cite{selim1984}, this function is
+	concave with respect to the assignment
+	variables. This property is important
+	because it shows that the behavior of
+	the reduced objective cannot be analyzed
+	using arguments that rely on convexity.
+	
+	Li et al. \cite{li2025} revisited the
+	relationship between this concavity
+	property and the classical local
+	optimality argument. They identified
+	a gap in the earlier proof and
+	introduced two distinct definitions
+	of local optimality.
+	
+	\textbf{D-local optimality.}
+	A hard clustering $P^*\in S_1$ is
+	called D-local optimal if no single
+	data point can be reassigned to another
+	cluster in a way that decreases the
+	reduced objective function.
+	
+	Let $T(P^*)$ denote the set of all
+	feasible hard assignments that differ
+	from $P^*$ by exactly one data-point
+	reassignment. Then D-local optimality
+	is defined by
+	\begin{equation}
+		\label{eq:dlocal-def}
+		F(P^*)\leq F(P),
+		\qquad
+		\forall P\in T(P^*).
+	\end{equation}
+	
+	This definition is closely related to
+	the transfer-based local search
+	approach of Hartigan and Wong
+	\cite{HartiganWong1979}.
+	
+	\textbf{C-local optimality.}
+	A solution $P^*\in S_2$ is called
+	C-local optimal if there exists
+	$\epsilon>0$ such that
+	\begin{equation}
+		\label{eq:clocal}
+		F(P^*)\leq F(P),
+		\qquad
+		\forall P\in S_2\cap B(P^*,\epsilon),
+	\end{equation}
+	where $B(P^*,\epsilon)$ denotes an
+	open neighborhood of $P^*$.
+	
+	Unlike D-local optimality, C-local
+	optimality considers fractional
+	assignments and therefore examines
+	local changes in the continuous
+	relaxation of the problem.
+	
+	An important relationship between
+	these two definitions is established
+	by Li et al. \cite{li2025}:
+	\begin{equation}
+		\boxed{
+			\text{D-local}
+			\implies
+			\text{C-local}.
+		}
+	\end{equation}
+	However, the converse does not
+	necessarily hold.
+	
+	Furthermore, a fixed point of
+	Lloyd's algorithm is a partial
+	optimal solution: its assignments
+	are optimal when the centers are
+	fixed, and its centers are optimal
+	when the assignments are fixed.
+	Li et al. show that if every data
+	point has a unique optimal assignment
+	for the fixed centers, such a solution
+	is C-local, provided that all clusters
+	are nonempty \cite{li2025}.
+	
+	This result highlights the distinction
+	between C-local and D-local optimality.
+	In particular, a clustering may be
+	C-local without being D-local.
+	
+	\subsection{$r$-Point Local Optimality}
+	
+	Although D-local optimality excludes
+	all improving single-point
+	reassignments, it does not necessarily
+	exclude improvements involving
+	multiple data points simultaneously.
+	
+	We therefore call a clustering
+	\emph{$r$-point locally optimal} if no
+	reassignment of at most $r$ data points
+	can decrease the objective function.
+	Since one-point local optimality
+	coincides with D-local optimality, this
+	gives a hierarchy of increasingly strong
+	guarantees, running from a Lloyd fixed
+	point through D-local optimality to
+	two-point local optimality.
+	
+	Lyu et al. \cite{lyu2026} showed that a
+	D-local solution need not be two-point
+	locally optimal, and proposed a
+	boundary-point screening strategy that
+	identifies the candidate data points that
+	may participate in improving two-point
+	moves. We formalize these notions in
+	Section~\ref{sec:two-point}, and in
+	Section~\ref{sec:experiments} we measure
+	on real data how often the gap between
+	the two notions actually occurs.
+	
+	The subsequent sections will investigate
+	these distinctions through mathematical
+	examples and algorithmic analysis.
+	
+	% =================================================
+	
+\section{Hard Clustering with Bregman Divergences}
+\label{sec:bregman}
+
+\subsection{Hard Clustering}
+
+Banerjee et al. (2005) introduced a general framework
+for hard clustering based on Bregman divergences,
+which includes the classical $k$-means algorithm
+as a special case \cite{banerjee2005}.
+
+
+
+Given a dataset
+$X=\{x_1,\ldots,x_n\}$ and $k$ clusters,
+the hard clustering objective can be expressed as
+\begin{equation}
+\min_{\mathcal{C}_1,\ldots,\mathcal{C}_k}
+\sum_{h=1}^{k}
+\sum_{x_i\in\mathcal{C}_h}
+v_i\,D_{\phi}(x_i\|\mu_h),
+\label{eq:bregman-objective}
+\end{equation}
+where $\mu_h$ denotes the centroid of cluster $\mathcal{C}_h$, $v_i$ denotes the probability measure of $x_i$.
+
+\subsection{Lloyd's Algorithm}
+\label{sec:lloyd}
+
+The algorithm follows an iterative procedure
+similar to Lloyd's algorithm:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Assignment step:}
+    Assign each data point to the cluster
+    whose centroid gives the smallest
+    Bregman divergence.   
+    \begin{equation}
+    \mathcal{C}_h \leftarrow \mathcal{C}_h \cup \{x_i\},\\
+    \quad\text{where}\quad
+    h  = \arg\min_{h'} D_\phi(x_i, \mu_{h'}).
+    \end{equation}
+   
+
+    \item \textbf{Centroid update step:}
+    Recalculate each cluster centroid
+    by minimizing the total divergence
+    within that cluster.
+    \begin{align}
+    \pi_h &\leftarrow \sum_{x_i \in \mathcal{C}_h} v_i, \\
+    \mu_h &\leftarrow \frac{1}{\pi_h}
+                     \sum_{x_i \in \mathcal{C}_h} v_i x_i
+    \end{align}                 
+\end{enumerate}
+
+According to the property of Bregman divergence, the optimal centroid is the arithmetic mean
+of the points in the cluster.
+
+\subsection{Monotonicity and Convergence}
+
+The validity of this method rests on two properties: \\(1) Monotone descent — each iteration does not increase the objective. The assignment step allocates points to their closest centroids, reducing (or maintaining) total divergence, while the update step sets each centroid to the cluster mean, which minimizes the within-cluster Bregman divergence sum. Both steps are non-increasing, ensuring monotone descent. \\(2) Convergence — the objective is bounded below (non-negative divergence) and non-increasing, so the sequence converges. Since both steps are deterministic, a fixed point is reached once assignments and centroids stabilize.
+
+
+
+\section{Discrete Local Optimality of K-means}
+
+
+
+\subsection{Limitation of Lloyd's Algorithm: Convergence versus Local Optimality}
+\label{sec:lloyd-counterexample}
+
+The convergence of Lloyd's algorithm does not necessarily imply that the resulting clustering is locally optimal. Selim and Ismail (1984) studied the convergence properties and local optimality of K-means-type algorithms. In particular, they considered the reduced objective function $F(P)$, obtained by minimizing the within-cluster sum of squares over the cluster centers for a given assignment matrix $P$. They established that this function is concave with respect to the assignment variables. The concavity of $F(P)$ implies that any block-coordinate fixed point need not be a local minimum of the joint problem—a fact that motivates the need for stronger optimality notions. However, the convergence of an iterative algorithm only guarantees that no further improvement can be obtained through its alternating assignment and centroid update steps. It does not necessarily imply that the resulting clustering cannot be improved by directly reassigning individual data points.
+
+Li et al. (2025) further examined this issue and demonstrated that a fixed point of Lloyd's algorithm need not be locally optimal. Their counterexample consists of the dataset
+\[
+X=\{-4,-2,0,1.5,2.5\},
+\]
+with the resulting clusters
+\[
+C_1=\{-4,-2,0\}, \qquad
+C_2=\{1.5,2.5\}.
+\]
+The corresponding cluster centers are $\mu_1=-2$ and $\mu_2=2$. Notably, the data point $x=0$ is exactly equidistant from the two centers. Thus, its assignment is ambiguous, and the counterexample relies on a point lying on the decision boundary. This raises the question of whether the failure of local optimality is merely a consequence of such assignment ambiguity.
+
+To illustrate that this is not the only possible situation, consider the following example:
+\[
+X=\{-10,-1,1,10\},
+\]
+with the clustering
+\[
+C_1=\{-10,-1\}, \qquad
+C_2=\{1,10\}.
+\]
+The corresponding cluster centers are
+\[
+\mu_1=\frac{-10-1}{2}=-5.5,
+\qquad
+\mu_2=\frac{1+10}{2}=5.5.
+\]
+Each data point is strictly closer to the center of its assigned cluster than to the other center. Therefore, the assignment step of Lloyd's algorithm does not change the clustering. Since the centroids are also unchanged after the update step, this clustering is a fixed point of Lloyd's algorithm.
+
+Nevertheless, this solution is not D-local optimal. Consider moving the point $x=-1$ from $C_1$ to $C_2$. The resulting clusters become
+\[
+C_1'=\{-10\}, \qquad
+C_2'=\{-1,1,10\}.
+\]
+Their new centers are
+\[
+\mu_1'=-10, \qquad
+\mu_2'=\frac{-1+1+10}{3}=\frac{10}{3}.
+\]
+
+The original within-cluster sum of squares is
+\[
+\begin{aligned}
+\mathrm{WCSS}_{\mathrm{old}}
+&=(-10+5.5)^2+(-1+5.5)^2\\
+&\quad +(1-5.5)^2+(10-5.5)^2\\
+&=81.
+\end{aligned}
+\]
+
+After the reassignment, the within-cluster sum of squares becomes
+\[
+\begin{aligned}
+\mathrm{WCSS}_{\mathrm{new}}
+&=(-1-\tfrac{10}{3})^2
+ +(1-\tfrac{10}{3})^2
+ +(10-\tfrac{10}{3})^2\\
+&=\frac{206}{3}
+\approx 68.67.
+\end{aligned}
+\]
+
+Since
+\[
+\mathrm{WCSS}_{\mathrm{new}}
+<
+\mathrm{WCSS}_{\mathrm{old}},
+\]
+a single-point reassignment can strictly decrease the objective function. Hence, the clustering is not D-local optimal, despite being a fixed point of Lloyd's algorithm.
+
+Unlike the counterexample in Li et al. (2025), this example contains no data point on the decision boundary. It demonstrates that the distinction between convergence and D-local optimality is not solely attributable to ambiguous assignments. Rather, Lloyd's algorithm may converge to a clustering from which no improvement is possible through its prescribed alternating updates, while a direct reassignment of a single data point can still reduce the objective function.
+
+
+
+\subsection{D-local Optimality}
+
+Consider moving a single point $x_i$
+from its current cluster $\mathcal{C}_s$
+to another cluster $\mathcal{C}_a$.
+
+Let $n_s$ and $n_a$ denote the sizes
+of the two clusters before the reassignment,
+and let $\mu_s$ and $\mu_a$ be their
+original centroids.
+
+After moving $x_i$, the new centroids become
+\begin{equation}
+\mu_s'
+=
+\frac{n_s\mu_s-x_i}{n_s-1},
+\end{equation}
+and
+\begin{equation}
+\mu_a'
+=
+\frac{n_a\mu_a+x_i}{n_a+1}.
+\end{equation}
+
+The exact gain from this reassignment,
+after recomputing the affected centroids,
+can be written as
+\begin{equation}
+g_i(a)
+=
+\frac{n_s}{n_s-1}
+\|x_i-\mu_s\|^2
+-
+\frac{n_a}{n_a+1}
+\|x_i-\mu_a\|^2.
+\label{eq:single-gain}
+\end{equation}
+
+Here, a positive gain indicates a reduction
+in the objective function.
+
+A clustering is called D-locally optimal
+if no feasible single-point reassignment
+can decrease the WCSS:
+\begin{equation}
+g_i(a)\leq 0,
+\quad
+\forall i,\quad
+\forall a\neq s.
+\label{eq:dlocal}
+\end{equation}
+
+Li et al. proposed discrete local optimization
+(D-LO) methods to obtain such solutions.
+Unlike Lloyd's algorithm, D-LO explicitly
+accounts for the changes in cluster centroids
+caused by individual point reassignments.
+
+However, D-local optimality only considers
+one-point moves. It does not exclude the
+possibility that multiple points, when
+reassigned simultaneously, can further
+decrease the objective function.
+
+\section{Two-Point Local Optimality}
+\label{sec:two-point}
+
+\subsection{Motivation}
+
+Lyu et al. (2026) further investigated
+the limitation of D-local optimality
+\cite{lyu2026}.
+
+Although every individual point reassignment
+may fail to improve the objective function,
+two points reassigned simultaneously
+may produce a better clustering.
+
+The reason is that the changes in cluster
+centroids caused by multiple reassignments
+are interdependent. Consequently, the
+objective change of a simultaneous move
+cannot generally be obtained by simply
+adding the objective changes of the
+corresponding individual moves.
+
+This motivates the concept of
+$r$-point local optimality.
+
+\subsection{$r$-Point Local Optimality}
+
+Let $\mathcal{C}$ be a feasible clustering.
+An $r$-point reassignment changes the
+cluster assignments of at most $r$ data points,
+while leaving all other assignments unchanged.
+
+After the reassignment, the centroids of
+all affected clusters are recalculated.
+
+A clustering is called $r$-point locally
+optimal if no feasible reassignment of
+at most $r$ points can decrease the objective:
+\begin{equation}
+F(\mathcal{C})
+\leq
+F(\mathcal{C}'),
+\quad
+\forall \mathcal{C}'\in
+\mathcal{N}_{\leq r}(\mathcal{C}),
+\label{eq:r-local}
+\end{equation}
+where $\mathcal{N}_{\leq r}(\mathcal{C})$
+denotes the set of feasible clusterings
+that differ from $\mathcal{C}$ in at most
+$r$ point assignments.
+
+This definition gives a hierarchy
+of local optimality:
+\begin{equation}
+\mathcal{L}_r
+\subseteq
+\mathcal{L}_{r-1}
+\subseteq\cdots\subseteq
+\mathcal{L}_1,
+\end{equation}
+where $\mathcal{L}_r$ denotes the set of
+$r$-point local optima.
+
+In particular, 1-point local optimality
+coincides with D-local optimality, whereas
+2-point local optimality additionally
+excludes improvements obtained by
+simultaneously reassigning two points.
+
+\subsection{A Counterexample: D-local but Not
+Two-Point Locally Optimal}
+\label{sec:counterexample}
+
+Consider the following one-dimensional
+dataset with two clusters:
+\begin{equation}
+X=\{-10,-9,-5,-4,2\},
+\end{equation}
+with the initial partition
+\begin{equation}
+\mathcal{C}_A=\{-10,-9\},
+\qquad
+\mathcal{C}_B=\{-5,-4,2\}.
+\end{equation}
+
+The corresponding centroids are
+\begin{equation}
+\mu_A=-\frac{19}{2},
+\qquad
+\mu_B=-\frac{7}{3}.
+\end{equation}
+
+The initial WCSS is
+\begin{equation}
+F(\mathcal{C})
+=
+\frac{1}{2}+\frac{86}{3}
+=
+\frac{175}{6}.
+\end{equation}
+
+First, consider all possible single-point
+reassignments. Each point is moved individually
+to the other cluster, and the centroids
+are recalculated after each move.
+
+\begin{table}[ht]
+\centering
+\caption{Objective values after single-point
+reassignments.}
+\label{tab:single-moves}
+\small
+\begin{tabular}{c|c|c}
+\toprule
+Moved point & New WCSS & $\Delta F$\\
+\midrule
+$-10$ & $\frac{291}{4}$ & $\frac{523}{12}$\\
+$-9$  & $62$ & $\frac{197}{6}$\\
+$-5$  & $32$ & $\frac{17}{6}$\\
+$-4$  & $\frac{101}{2}$ & $\frac{64}{3}$\\
+$2$   & $\frac{266}{3}$ & $\frac{119}{2}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since every feasible single-point
+reassignment strictly increases the WCSS,
+we have
+\begin{equation}
+F(\mathcal{C}')
+>
+F(\mathcal{C}),
+\quad
+\forall\mathcal{C}'\in
+\mathcal{N}_{\leq 1}(\mathcal{C}).
+\end{equation}
+
+Therefore, the initial partition is
+a strict D-local optimum.
+
+However, consider simultaneously moving
+the two points $-5$ and $-4$ from
+$\mathcal{C}_B$ to $\mathcal{C}_A$:
+\begin{equation}
+\mathcal{C}_A'
+=
+\{-10,-9,-5,-4\},
+\qquad
+\mathcal{C}_B'=\{2\}.
+\end{equation}
+
+The new centroids are
+\begin{equation}
+\mu_A'=-7,
+\qquad
+\mu_B'=2.
+\end{equation}
+
+The resulting WCSS becomes
+\begin{align}
+F(\mathcal{C}')
+&=
+(-10+7)^2+(-9+7)^2 \notag\\
+&\quad+(-5+7)^2+(-4+7)^2\\
+&=9+4+4+9\\
+&=26.
+\end{align}
+
+Consequently,
+\begin{equation}
+\Delta F
+=
+26-\frac{175}{6}
+=
+-\frac{19}{6}<0.
+\end{equation}
+
+Thus, a simultaneous two-point reassignment
+strictly decreases the objective, even though
+neither of the two individual reassignments
+can improve it.
+
+Moreover, this improvement cannot be
+obtained through two consecutive
+improving single-point moves. Moving
+$-5$ first increases the WCSS from
+$\frac{175}{6}$ to $32$, while moving
+$-4$ first increases it to
+$\frac{101}{2}$. Only after the second
+point is reassigned does the objective
+decrease to $26$.
+
+This example demonstrates that
+\begin{equation}
+\boxed{
+\text{D-local optimality}
+\not\Rightarrow
+\text{Two-point local optimality}.
+}
+\end{equation}
+
+It also illustrates why examining
+single-point reassignments alone is
+insufficient to fully characterize
+local optimality in $k$-means.
+
+\subsection{Boundary-Point Screening}
+
+A direct search over all pairs of points
+can be computationally expensive.
+For $n$ samples and $k$ clusters,
+exhaustive two-point reassignment
+requires examining a large number
+of possible point pairs and destinations.
+
+Lyu et al. (2026) address this issue
+by exploiting the structure of improving
+two-point moves at a D-local optimum.
+
+They establish that every improving
+two-point move must involve a cluster
+shared by the two reassignments.
+Furthermore, they show that only
+certificate-defined boundary points
+need to be retained as candidates
+for an improving pair.
+
+Based on these properties, they propose
+Boundary-Point-Screened Two-Point Local
+Search (BPS-2PLS), which combines
+one-point descent with boundary-point
+screening and exact two-point search.
+
+The resulting algorithm terminates at
+a two-point local optimum while reducing
+the computational cost of exhaustive
+pairwise search.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{What we want to find out}
+
+So far we have argued everything on examples that we built by hand: a
+four-point set whose Lloyd fixed point is not D-local
+(Section~\ref{sec:lloyd-counterexample}) and a five-point set that is
+D-local but not two-point local (Section~\ref{sec:counterexample}).
+Such examples prove that a phenomenon exists, but they cannot tell us
+how often it occurs on real data, nor how much it actually costs us.
+That is what we do now, keeping the two claims of this report in mind
+and asking three questions:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{How bad is it to stop at Lloyd's fixed point?}  We
+    take the partition that Lloyd returns and ask how much objective a
+    single reassignment could still remove.
+    \item \textbf{How bad is it to stop at a D-local partition?}  We
+    take the partition that the one-point search returns and ask how
+    much objective a simultaneous exchange of two points could still
+    remove.
+    \item \textbf{What does the extra precision cost?}  We count the
+    local-search rounds, the sample pairs that the exact two-point
+    search has to examine, and the running time.
+\end{enumerate}
+
+We compare four algorithms. \textbf{Lloyd} performs the batch
+assignment and centroid update until the partition is stable.
+\textbf{D-LO} and \textbf{Min-D-LO} follow Algorithm 1 of
+Li et al.~\cite{li2025}: whenever the partition stops changing, a
+single improving one-point reassignment is applied (first improvement
+for D-LO, best improvement for Min-D-LO) and Lloyd resumes.
+\textbf{BPS-2PLS} implements Algorithm 2 of Lyu et al.~\cite{lyu2026}:
+a Min-D-LO descent, then boundary-point screening, then an exact
+two-point search on the retained candidates; the screening kernel is a
+port of the reference MATLAB implementation released with that paper.
+
+The data are four synthetic \emph{hard} instances (Gaussian mixtures
+whose components overlap so strongly that the clusters are not
+separable) and the five real benchmarks shipped with
+\cite{lyu2026}: Yale ($165\times1024$, $k=15$, about $11$ points per
+cluster), ORL ($400\times1024$, $k=40$, about $10$ per cluster),
+USPS-1000 ($1000\times256$, $k=10$, $100$ per cluster), COIL20
+($1440\times1024$, $k=20$, $72$ per cluster) and MNIST-2000
+($2000\times784$, $k=10$, $200$ per cluster). Every dataset is solved
+ten times from the \emph{same} random initial centres, given to all
+four algorithms, so that the comparison isolates the local-search step.
+We report the mean WCSS over these ten runs, re-check every final
+partition by an exhaustive search over all sample pairs, and validate
+the closed-form gains against direct recomputation of the objective.
+
+\subsection{Results}
+
+Table~\ref{tab:exp-wcss} and Figure~\ref{fig:all}(a) show the final
+objective, which is the quantity we actually care about.
+
+\begin{table}[ht]
+\centering
+\caption{Mean WCSS over ten shared random initialisations (lower is
+better). The last column is the relative improvement of BPS-2PLS over
+Lloyd. The synthetic instances are denoted \texttt{synth-2D},
+\texttt{synth-10D}, \texttt{synth-aniso} and \texttt{synth-unbal}.}
+\label{tab:exp-wcss}
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Lloyd & D-LO & Min-D-LO & BPS-2PLS \\
+\midrule
+\texttt{synth-2D}     & 307.43 & 306.23 & 306.24 & 303.70 \\
+\texttt{synth-10D}    & 4694.8 & 4667.3 & 4670.8 & 4665.4 \\
+\texttt{synth-aniso}  & 5624.4 & 5596.9 & 5596.9 & 5590.4 \\
+\texttt{synth-unbal}  & 3165.6 & 3157.3 & 3157.3 & 3157.4 \\
+Yale                 & 3333.8 & 3207.8 & 3203.9 & 3190.7 \\
+ORL                  & 2911.5 & 2754.8 & 2743.2 & 2700.0 \\
+USPS-1000            & 22316  & 22228  & 22211  & 22201  \\
+COIL20               & 33197  & 32958  & 32964  & 32775  \\
+MNIST-2000           & 76607  & 76585  & 76586  & 76512  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We now look at the datasets one by one, because the numbers behave
+very differently and it is worth understanding why.
+
+\textbf{Yale} ($165$ images, $15$ clusters, about $11$ per cluster) is
+where the phenomenon of Section~\ref{sec:lloyd-counterexample} is most
+visible: the one-point check removes $3.9\%$ of Lloyd's objective, a
+pair exchange still gains $0.045\%$ on top of the D-local solution, and
+at Lloyd's own fixed point a single reassignment was worth $0.33\%$.
+The reason is the factor $\frac{n_s}{n_s-1}$ in
+Eq.~\eqref{eq:single-gain}: with eleven points per cluster, moving one
+of them visibly moves its centre. The total gain of $4.29\%$ is four
+times the spread of Lloyd's objective over the ten starts ($32.6$), so
+this improvement is real.
+
+\textbf{ORL} ($400$ images, $40$ clusters, about $10$ per cluster) is
+the extreme version of the same story: $5.8\%$ from the one-point check
+and another $1.58\%$ from the two-point check, three times the spread
+of Lloyd's objective ($70.7$). What we find interesting is that the
+two-point check contributes far more than a single pair exchange seems
+to promise --- one pair exchange at the D-local solution buys only
+$0.106\%$, yet the two-point phase gains $1.58\%$ --- because BPS-2PLS
+re-runs the one-point descent after every accepted pair, so one pair
+move opens the door for further one-point moves
+(Figure~\ref{fig:all}(c)).
+
+\textbf{USPS-1000} ($1000$ images, $10$ clusters, $100$ per cluster)
+tells the opposite story: the one-point check removes only $0.47\%$ and
+a pair exchange left open is worth $0.0007\%$, because with a hundred
+points per cluster a single point is essentially noise. Here we have to
+be honest: the $0.52\%$ total gain is smaller than the spread of
+Lloyd's objective over the ten starts ($134$), so we cannot really
+claim that this dataset is improved at all.
+
+\textbf{COIL20} ($1440$ images, $20$ clusters, $72$ per cluster) sits
+in between: $0.70\%$ from the one-point check and $0.57\%$ from the
+two-point check, again mostly through the same compounding effect, yet
+the overall $1.27\%$ is much smaller than the spread across the ten
+starts ($1307$) and should not be over-interpreted.
+
+\textbf{MNIST-2000} ($2000$ images, $10$ clusters, $200$ per cluster)
+is the extreme case of large clusters: the one-point check removes only
+$0.03\%$, since with two hundred points per cluster a single point
+simply does not matter, while the two-point check removes $0.10\%$,
+i.e.\ \emph{more} than the one-point check, although a single pair
+exchange buys only $0.0001\%$. This is the clearest version of the
+asymmetry of Section~\ref{sec:counterexample}: the one-point
+neighbourhood is practically empty, while the two-point one is not.
+
+\textbf{The four synthetic instances} behave like the large-cluster
+real data: the one-point check removes $0.26\%$ to $0.51\%$ and a pair
+exchange left open is worth at most $0.004\%$. With strongly
+overlapping components there is no room for a single point to matter;
+on the unbalanced instance the two-point check does not pay off at all
+and D-LO ends up $0.003\%$ better, a reminder that neighbourhood
+inclusion does not order independently reached local optima.
+
+Figure~\ref{fig:all}(b) collects these observations. The left panel
+shows that the one-point check does most of the work and that the
+two-point check contributes comparably only on the small-cluster
+datasets; the middle panel answers the second question --- an improving
+pair exchange still exists on most datasets, but it is worth at most
+$0.11\%$ --- so the phenomenon of Section~\ref{sec:counterexample} is
+not a curiosity of a five-point example (it happens in $13$ of our $18$
+D-local solutions), yet what it costs is small. The right panel
+answers the third: on the real data BPS-2PLS needs $1.3$ to $2.9$
+times the time of Min-D-LO (ORL: $1.98\,\mathrm{s}$ versus
+$5.67\,\mathrm{s}$) and $5\times$ to $56\times$ the time of plain
+Lloyd, but Lloyd is a very cheap baseline ($0.10\,\mathrm{s}$ on ORL).
+The extra work is mostly one-point scans triggered by the accepted
+pairs, not the pair search itself, which stays cheap because the
+screening discards $53.9\%$ to $99.0\%$ of the samples: the two-point
+phase examines $3\,200$ pairs on MNIST-2000 and $46\,856$ on ORL
+instead of the $2\cdot10^{6}$ and $8\cdot10^{4}$ that an unscreened
+search would need.
+
+% full-width result plate on its own page, between results and conclusion
+\onecolumn
+\begin{figure}[h]
+\centering
+\begin{tabular}{@{}c@{}}
+\includegraphics[width=0.82\textwidth]{figs/wcss_main.pdf}\\[-3pt]
+{\footnotesize (a) final WCSS per dataset and per method}\\[3pt]
+\includegraphics[width=0.82\textwidth]{figs/gap_and_cost.pdf}\\[-3pt]
+{\footnotesize (b) how much of the gap is closed, and what the extra precision costs}\\[3pt]
+\includegraphics[width=0.82\textwidth]{figs/trajectories.pdf}\\[-3pt]
+{\footnotesize (c) descent trajectories, all nine datasets, zoomed to where the methods differ}
+\end{tabular}
+\caption{All results of the experiment on one page. (a) Final WCSS per
+dataset and per method (mean over ten shared initialisations); each
+panel is zoomed to the range of its four values, the exact mean is
+printed next to each bar, and the percentage in brackets is the
+reduction with respect to Lloyd, the reference bar in grey. (b) Left:
+how much of the gap is closed, by the one-point and by the two-point
+check, as a share of Lloyd's objective; middle: what is still open
+after the one-point check, i.e.\ the gain of a single pair exchange at
+the D-local solution (own scale, an order of magnitude smaller); right:
+the price of the extra precision in local-search rounds per run.
+(c) Descent of the objective (relative to the value at the initial
+partition) against the cumulative number of Lloyd iterations and
+local-search rounds, for all nine datasets including our four synthetic
+mixtures; the dashed line marks the level at which Lloyd stops. Every
+$y$-axis is zoomed to the band between the best final value and Lloyd's
+plateau (the common initial drop from $100\%$ is clipped), and the small
+inset magnifies the end-game after Lloyd stops, where the local-search
+methods separate from one another.}
+\label{fig:all}
+\end{figure}
+\twocolumn
+
+\subsection{What we conclude}
+
+First, Lloyd's own output is \emph{not} D-local on any of the nine
+datasets, and on the datasets with few points per cluster (Yale, ORL) a
+single reassignment is still worth $0.16\%$ to $0.33\%$ of the
+objective. Convergence of Lloyd's algorithm really does not imply local
+optimality, in the sense that matters for the objective.
+
+Second, in $13$ of the $18$ D-local solutions an improving pair
+exchange still exists, so D-locality is genuinely a weaker guarantee
+than two-point local optimality --- but what it costs in objective
+value is small (at most $0.11\%$). The two-point check is therefore
+worth doing for the \emph{certificate} it provides rather than for the
+objective it produces.
+
+Third, the two-point check also earns more than its own neighbourhood
+suggests: on ORL a single pair exchange is worth $0.106\%$ while the
+two-point phase improves the objective by $1.58\%$. Our practical
+recommendation is therefore two-sided: if the goal is the best WCSS
+and the clusters contain many points, the one-point check is almost
+enough (it closes $0.03\%$ to $5.8\%$ of Lloyd's objective, the
+two-point check adding $0.05\%$ to $1.58\%$ on the real data); if the
+goal is a guarantee, only the two-point check delivers one.
+
+\paragraph{Code availability.} The complete implementation of the
+experiment --- the three algorithms, the data generation, the
+certificate audit, the brute-force verifier and the scripts that
+produce every number and every figure of this section --- is available
+at \url{https://github.com/X3Jake/kmeans-local-optimality}. The
+repository also contains the self-test that checks the closed-form
+gains against brute-force enumeration, and a script that re-reads the
+generated data and verifies that every number quoted in this report
+still matches it.
+
+\begin{thebibliography}{99}
+		
+		\bibitem{MacQueen1967}
+		J. MacQueen,
+		``Some methods for classification and
+		analysis of multivariate observations,''
+		in \textit{Proceedings of the Fifth Berkeley
+			Symposium on Mathematical Statistics and
+			Probability}, vol. 1, pp. 281--297, 1967.
+		
+		\bibitem{Lloyd1982}
+		S. P. Lloyd,
+		``Least squares quantization in PCM,''
+		\textit{IEEE Transactions on Information Theory},
+		vol. 28, no. 2, pp. 129--137, 1982.
+		
+		\bibitem{HartiganWong1979}
+		J. A. Hartigan and M. A. Wong,
+		``Algorithm AS 136: A K-means clustering
+		algorithm,''
+		\textit{Journal of the Royal Statistical Society:
+			Series C (Applied Statistics)},
+		vol. 28, no. 1, pp. 100--108, 1979.
+		
+		\bibitem{Pollard1981}
+		D. Pollard,
+		``Strong consistency of K-means clustering,''
+		\textit{The Annals of Statistics},
+		vol. 9, no. 1, pp. 135--140, 1981.
+		
+		\bibitem{selim1984}
+		S. Z. Selim and M. A. Ismail,
+		``K-means-type algorithms: A generalized
+		convergence theorem and characterization
+		of local optimality,''
+		\textit{IEEE Transactions on Pattern Analysis
+			and Machine Intelligence},
+		vol. 6, no. 1, pp. 81--87, 1984.
+		
+		\bibitem{Bottou1994}
+		L. Bottou and Y. Bengio,
+		``Convergence properties of the K-means
+		algorithms,''
+		in \textit{Advances in Neural Information
+			Processing Systems 7}, pp. 585--592, 1994.
+		
+		\bibitem{Kanungo2002}
+		T. Kanungo, D. M. Mount, N. S. Netanyahu,
+		C. D. Piatko, R. Silverman, and A. Y. Wu,
+		``An efficient K-means clustering algorithm:
+		Analysis and implementation,''
+		\textit{IEEE Transactions on Pattern Analysis
+			and Machine Intelligence},
+		vol. 24, no. 7, pp. 881--892, 2002.
+		
+		\bibitem{Kanungo2004}
+		T. Kanungo, D. M. Mount, N. S. Netanyahu,
+		C. D. Piatko, R. Silverman, and A. Y. Wu,
+		``A local search approximation algorithm
+		for K-means clustering,''
+		\textit{Computational Geometry},
+		vol. 28, nos. 2--3, pp. 89--112, 2004.
+		
+		\bibitem{banerjee2005}
+		A. Banerjee, S. Merugu, I. S. Dhillon,
+		and J. Ghosh,
+		``Clustering with Bregman divergences,''
+		\textit{Journal of Machine Learning Research},
+		vol. 6, pp. 1705--1749, 2005.
+		
+		\bibitem{Ostrovsky2006}
+		R. Ostrovsky, Y. Rabani, L. J. Schulman,
+		and C. Swamy,
+		``The effectiveness of Lloyd-type methods
+		for the K-means problem,''
+		in \textit{Proceedings of the 47th Annual
+			IEEE Symposium on Foundations of Computer
+			Science}, pp. 165--174, 2006.
+		
+		\bibitem{Arthur2007}
+		D. Arthur and S. Vassilvitskii,
+		``K-means++: The advantages of careful
+		seeding,''
+		in \textit{Proceedings of the Eighteenth
+			Annual ACM-SIAM Symposium on Discrete
+			Algorithms}, pp. 1027--1035, 2007.
+		
+		\bibitem{Aloise2009}
+		D. Aloise, A. Deshpande, P. Hansen,
+		and P. Popat,
+		``NP-hardness of Euclidean sum-of-squares
+		clustering,''
+		\textit{Machine Learning},
+		vol. 75, pp. 245--248, 2009.
+		
+		\bibitem{Vattani2011}
+		A. Vattani,
+		``K-means requires exponentially many
+		iterations even in the plane,''
+		\textit{Discrete and Computational Geometry},
+		vol. 45, pp. 596--616, 2011.
+		
+		\bibitem{Ikotun2023}
+		A. M. Ikotun, A. E. Ezugwu, L. Abualigah,
+		B. Abuhaija, and J. Heming,
+		``K-means clustering algorithms:
+		A comprehensive review, variants analysis,
+		and advances in the era of big data,''
+		\textit{Information Sciences},
+		vol. 622, pp. 178--210, 2023.
+		
+		\bibitem{li2025}
+		M. Li, M. R. Metel, and A. Takeda,
+		``Modified K-means algorithm with local
+		optimality guarantees,''
+		in \textit{Proceedings of the 42nd
+			International Conference on Machine
+			Learning}, Proceedings of Machine Learning
+		Research, vol. 267, pp. 35656--35684, 2025.
+		
+		\bibitem{lyu2026}
+		W. Lyu, X. Xiao, and Y. Jia,
+		``Two-point local optimality in K-means
+		via boundary-point screening,''
+		arXiv preprint arXiv:2610.06182, 2026.
+		
+	\end{thebibliography}
+
+\end{document}
+

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kmeans-local-optimality"
+version = "1.0.0"
+description = "Lloyd's algorithm vs. one-point (D-local) vs. two-point (BPS-2PLS) local optimality for k-means"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "X3Jake" }]
+keywords = ["k-means", "local optimality", "D-local", "two-point local optimality", "boundary-point screening"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "matplotlib>=3.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/X3Jake/kmeans-local-optimality"
+
+[project.scripts]
+kmeans-local-optimality = "kmeans_local_optimality.cli:main"
+
+[tool.setuptools]
+packages = ["kmeans_local_optimality"]
+py-modules = ["verify_report_numbers"]
+
+[tool.black]
+line-length = 100

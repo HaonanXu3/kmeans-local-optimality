@@ -1,0 +1,10 @@
+  trial 0: n=111 d=4 k=4  |B|=8/111 (92.8% pruned)  best two-point gain = 0.845948 (brute) / 0.845948 (formula)
+  trial 1: n=113 d=5 k=3  |B|=3/113 (97.3% pruned)  best two-point gain = 0.000000 (brute) / 0.000000 (formula)
+  trial 2: n=75 d=4 k=3  |B|=1/75 (98.7% pruned)  best two-point gain = 0.000000 (brute) / 0.000000 (formula)
+  trial 3: n=60 d=2 k=4  |B|=2/60 (96.7% pruned)  best two-point gain = 0.000000 (brute) / 0.000000 (formula)
+  trial 4: n=67 d=2 k=3  |B|=1/67 (98.5% pruned)  best two-point gain = 0.000000 (brute) / 0.000000 (formula)
+  trial 5: n=82 d=2 k=3  |B|=4/82 (95.1% pruned)  best two-point gain = 0.005607 (brute) / 0.005607 (formula)
+  e2e trial 0: Lloyd/D-LO/BPS WCSS = 271.019159 / 259.594072 / 266.860128   (two-point residual gain 0.00e+00)
+  e2e trial 1: Lloyd/D-LO/BPS WCSS = 264.756919 / 263.911746 / 263.911746   (two-point residual gain 0.00e+00)
+  e2e trial 2: Lloyd/D-LO/BPS WCSS = 322.757993 / 322.238894 / 321.779573   (two-point residual gain 0.00e+00)
+SELF-TEST: PASSED

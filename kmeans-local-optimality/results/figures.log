@@ -1,0 +1,3 @@
+datasets: ['synth-2d-hard', 'synth-10d-hard', 'synth-aniso-hard', 'synth-unbalanced', 'Yale', 'ORL', 'USPS-1000', 'COIL20', 'MNIST-2000']
+methods : ['Lloyd', 'D-LO', 'Min-D-LO', 'BPS-2PLS']
+figures regenerated in C:\Users\xlhzn\Desktop\Study\Information Geometry\Final\outputs\results

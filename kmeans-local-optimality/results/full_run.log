@@ -1,0 +1,218 @@
+datasets: ['synth-2d-hard', 'synth-10d-hard', 'synth-aniso-hard', 'synth-unbalanced', 'Yale', 'ORL', 'USPS-1000', 'COIL20', 'MNIST-2000']
+methods : ['Lloyd', 'D-LO', 'Min-D-LO', 'BPS-2PLS']
+
+=== dataset synth-2d-hard: n=400, d=2, k=5 ===
+   Lloyd      mean WCSS =     307.432043   mean time =  0.001s
+   D-LO       mean WCSS =     306.226437   mean time =  0.017s
+   Min-D-LO   mean WCSS =     306.236203   mean time =  0.015s
+   BPS-2PLS   mean WCSS =     303.698991   mean time =  0.033s
+
+=== dataset synth-10d-hard: n=600, d=10, k=8 ===
+   Lloyd      mean WCSS =    4694.808768   mean time =  0.002s
+   D-LO       mean WCSS =    4667.250303   mean time =  0.070s
+   Min-D-LO   mean WCSS =    4670.809154   mean time =  0.050s
+   BPS-2PLS   mean WCSS =    4665.371357   mean time =  0.188s
+
+=== dataset synth-aniso-hard: n=600, d=8, k=6 ===
+   Lloyd      mean WCSS =    5624.431093   mean time =  0.004s
+   D-LO       mean WCSS =    5596.880819   mean time =  0.061s
+   Min-D-LO   mean WCSS =    5596.938675   mean time =  0.055s
+   BPS-2PLS   mean WCSS =    5590.403135   mean time =  0.177s
+
+=== dataset synth-unbalanced: n=800, d=5, k=4 ===
+   Lloyd      mean WCSS =    3165.553687   mean time =  0.005s
+   D-LO       mean WCSS =    3157.298365   mean time =  0.035s
+   Min-D-LO   mean WCSS =    3157.332928   mean time =  0.034s
+   BPS-2PLS   mean WCSS =    3157.384846   mean time =  0.067s
+
+=== dataset Yale: n=165, d=1024, k=15 ===
+   Lloyd      mean WCSS =    3333.750000   mean time =  0.026s
+   D-LO       mean WCSS =    3207.819864   mean time =  0.422s
+   Min-D-LO   mean WCSS =    3203.928120   mean time =  0.331s
+   BPS-2PLS   mean WCSS =    3190.742498   mean time =  0.528s
+
+=== dataset ORL: n=400, d=1024, k=40 ===
+   Lloyd      mean WCSS =    2911.452973   mean time =  0.102s
+   D-LO       mean WCSS =    2754.778917   mean time =  2.171s
+   Min-D-LO   mean WCSS =    2743.204999   mean time =  1.981s
+   BPS-2PLS   mean WCSS =    2699.959505   mean time =  5.671s
+
+=== dataset USPS-1000: n=1000, d=256, k=10 ===
+   Lloyd      mean WCSS =   22316.269957   mean time =  0.109s
+   D-LO       mean WCSS =   22227.965568   mean time =  0.987s
+   Min-D-LO   mean WCSS =   22211.221213   mean time =  0.940s
+   BPS-2PLS   mean WCSS =   22200.667026   mean time =  1.184s
+
+=== dataset COIL20: n=1440, d=1024, k=20 ===
+   Lloyd      mean WCSS =   33196.740528   mean time =  0.597s
+   D-LO       mean WCSS =   32957.567595   mean time =  2.370s
+   Min-D-LO   mean WCSS =   32964.251884   mean time =  2.274s
+   BPS-2PLS   mean WCSS =   32775.138320   mean time =  4.020s
+
+=== dataset MNIST-2000: n=2000, d=784, k=10 ===
+   Lloyd      mean WCSS =   76607.101393   mean time =  0.711s
+   D-LO       mean WCSS =   76584.915656   mean time =  2.368s
+   Min-D-LO   mean WCSS =   76586.288877   mean time =  2.221s
+   BPS-2PLS   mean WCSS =   76511.874616   mean time =  3.697s
+
+=== boundary-point screening ablation (first two-point round, D-local state) ===
+  ablation synth-2d-hard    |B|=    4/  400 ( 99.0% pruned)  pairs        6 vs      79800  time   0.001s vs   0.455s  same optimum: True
+  ablation synth-10d-hard   |B|=   28/  600 ( 95.3% pruned)  pairs      378 vs     179700  time   0.007s vs   1.118s  same optimum: True
+  ablation synth-aniso-hard |B|=   17/  600 ( 97.2% pruned)  pairs      136 vs     179700  time   0.004s vs   1.037s  same optimum: True
+  ablation synth-unbalanced |B|=   11/  800 ( 98.6% pruned)  pairs       55 vs     319600  time   0.002s vs   1.878s  same optimum: True
+  ablation Yale             |B|=   76/  165 ( 53.9% pruned)  pairs     2850 vs      13530  time   0.035s vs   0.186s  same optimum: True
+  ablation ORL              |B|=   92/  400 ( 77.0% pruned)  pairs     4186 vs      79800  time   0.055s vs   1.753s  same optimum: True
+  ablation USPS-1000        |B|=   55/ 1000 ( 94.5% pruned)  pairs     1485 vs     499500  time   0.023s vs   7.005s  same optimum: True
+  ablation COIL20           |B|=   28/ 1440 ( 98.1% pruned)  pairs      378 vs    1036080  time   0.006s vs  21.044s  same optimum: True
+  ablation MNIST-2000       |B|=   60/ 2000 ( 97.0% pruned)  pairs     1770 vs    1999000  time   0.026s vs  24.839s  same optimum: True
+
+=== summary (mean WCSS per dataset and method) ===
+
+synth-2d-hard
+  Lloyd      WCSS       307.4320  gain   0.000%  rounds     0.0  pairs          0  time   0.001s  ARI 0.0552
+  D-LO       WCSS       306.2264  gain   0.392%  rounds     4.6  pairs          0  time   0.017s  ARI 0.0549
+  Min-D-LO   WCSS       306.2362  gain   0.389%  rounds     4.2  pairs          0  time   0.015s  ARI 0.0547
+  BPS-2PLS   WCSS       303.6990  gain   1.214%  rounds    30.6  pairs          8  time   0.033s  ARI 0.0549
+
+synth-10d-hard
+  Lloyd      WCSS      4694.8088  gain   0.000%  rounds     0.0  pairs          0  time   0.002s  ARI 0.0615
+  D-LO       WCSS      4667.2503  gain   0.587%  rounds    55.8  pairs          0  time   0.070s  ARI 0.0600
+  Min-D-LO   WCSS      4670.8092  gain   0.511%  rounds    45.2  pairs          0  time   0.050s  ARI 0.0618
+  BPS-2PLS   WCSS      4665.3714  gain   0.627%  rounds   127.9  pairs       1572  time   0.188s  ARI 0.0613
+
+synth-aniso-hard
+  Lloyd      WCSS      5624.4311  gain   0.000%  rounds     0.0  pairs          0  time   0.004s  ARI 0.0480
+  D-LO       WCSS      5596.8808  gain   0.490%  rounds    18.0  pairs          0  time   0.061s  ARI 0.0477
+  Min-D-LO   WCSS      5596.9387  gain   0.489%  rounds    18.2  pairs          0  time   0.055s  ARI 0.0478
+  BPS-2PLS   WCSS      5590.4031  gain   0.605%  rounds   100.6  pairs        366  time   0.177s  ARI 0.0493
+
+synth-unbalanced
+  Lloyd      WCSS      3165.5537  gain   0.000%  rounds     0.0  pairs          0  time   0.005s  ARI 0.1720
+  D-LO       WCSS      3157.2984  gain   0.261%  rounds     6.5  pairs          0  time   0.035s  ARI 0.1699
+  Min-D-LO   WCSS      3157.3329  gain   0.260%  rounds     6.9  pairs          0  time   0.034s  ARI 0.1698
+  BPS-2PLS   WCSS      3157.3848  gain   0.258%  rounds    57.4  pairs         22  time   0.067s  ARI 0.1691
+
+Yale
+  Lloyd      WCSS      3333.7500  gain   0.000%  rounds     0.0  pairs          0  time   0.026s  ARI 0.1816
+  D-LO       WCSS      3207.8199  gain   3.777%  rounds    39.9  pairs          0  time   0.422s  ARI 0.2187
+  Min-D-LO   WCSS      3203.9281  gain   3.894%  rounds    31.3  pairs          0  time   0.331s  ARI 0.2146
+  BPS-2PLS   WCSS      3190.7425  gain   4.290%  rounds    47.0  pairs       6241  time   0.528s  ARI 0.2126
+
+ORL
+  Lloyd      WCSS      2911.4530  gain   0.000%  rounds     0.0  pairs          0  time   0.102s  ARI 0.3667
+  D-LO       WCSS      2754.7789  gain   5.381%  rounds    69.3  pairs          0  time   2.171s  ARI 0.4203
+  Min-D-LO   WCSS      2743.2050  gain   5.779%  rounds    67.8  pairs          0  time   1.981s  ARI 0.4183
+  BPS-2PLS   WCSS      2699.9595  gain   7.264%  rounds   137.7  pairs      46856  time   5.671s  ARI 0.4255
+
+USPS-1000
+  Lloyd      WCSS     22316.2700  gain   0.000%  rounds     0.0  pairs          0  time   0.109s  ARI 0.2852
+  D-LO       WCSS     22227.9656  gain   0.396%  rounds    65.4  pairs          0  time   0.987s  ARI 0.2984
+  Min-D-LO   WCSS     22211.2212  gain   0.471%  rounds    61.4  pairs          0  time   0.940s  ARI 0.2921
+  BPS-2PLS   WCSS     22200.6670  gain   0.518%  rounds   167.5  pairs       4767  time   1.184s  ARI 0.2946
+
+COIL20
+  Lloyd      WCSS     33196.7405  gain   0.000%  rounds     0.0  pairs          0  time   0.597s  ARI 0.5434
+  D-LO       WCSS     32957.5676  gain   0.720%  rounds    23.3  pairs          0  time   2.370s  ARI 0.5520
+  Min-D-LO   WCSS     32964.2519  gain   0.700%  rounds    21.4  pairs          0  time   2.274s  ARI 0.5509
+  BPS-2PLS   WCSS     32775.1383  gain   1.270%  rounds   116.2  pairs       1245  time   4.020s  ARI 0.5625
+
+MNIST-2000
+  Lloyd      WCSS     76607.1014  gain   0.000%  rounds     0.0  pairs          0  time   0.711s  ARI 0.3343
+  D-LO       WCSS     76584.9157  gain   0.029%  rounds    32.5  pairs          0  time   2.368s  ARI 0.3373
+  Min-D-LO   WCSS     76586.2889  gain   0.027%  rounds    30.6  pairs          0  time   2.221s  ARI 0.3376
+  BPS-2PLS   WCSS     76511.8746  gain   0.124%  rounds   116.5  pairs       3200  time   3.697s  ARI 0.3391
+
+=== agreement between the final partitions (first initialisation) ===
+  synth-2d-hard      Lloyd     vs D-LO      ARI 0.7710  NMI 0.7922  labels changed 38
+  synth-2d-hard      Lloyd     vs Min-D-LO  ARI 0.7710  NMI 0.7922  labels changed 38
+  synth-2d-hard      Lloyd     vs BPS-2PLS  ARI 0.7710  NMI 0.7922  labels changed 38
+  synth-2d-hard      D-LO      vs Min-D-LO  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-2d-hard      D-LO      vs BPS-2PLS  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-2d-hard      Min-D-LO  vs BPS-2PLS  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-10d-hard     Lloyd     vs D-LO      ARI 0.4550  NMI 0.5284  labels changed 186
+  synth-10d-hard     Lloyd     vs Min-D-LO  ARI 0.5858  NMI 0.6442  labels changed 135
+  synth-10d-hard     Lloyd     vs BPS-2PLS  ARI 0.5242  NMI 0.5663  labels changed 153
+  synth-10d-hard     D-LO      vs Min-D-LO  ARI 0.5975  NMI 0.6509  labels changed 127
+  synth-10d-hard     D-LO      vs BPS-2PLS  ARI 0.5969  NMI 0.6466  labels changed 132
+  synth-10d-hard     Min-D-LO  vs BPS-2PLS  ARI 0.5863  NMI 0.6367  labels changed 139
+  synth-aniso-hard   Lloyd     vs D-LO      ARI 0.9734  NMI 0.9635  labels changed 7
+  synth-aniso-hard   Lloyd     vs Min-D-LO  ARI 0.9734  NMI 0.9635  labels changed 7
+  synth-aniso-hard   Lloyd     vs BPS-2PLS  ARI 0.8923  NMI 0.8857  labels changed 28
+  synth-aniso-hard   D-LO      vs Min-D-LO  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-aniso-hard   D-LO      vs BPS-2PLS  ARI 0.9178  NMI 0.9165  labels changed 21
+  synth-aniso-hard   Min-D-LO  vs BPS-2PLS  ARI 0.9178  NMI 0.9165  labels changed 21
+  synth-unbalanced   Lloyd     vs D-LO      ARI 0.9418  NMI 0.9210  labels changed 17
+  synth-unbalanced   Lloyd     vs Min-D-LO  ARI 0.9418  NMI 0.9210  labels changed 17
+  synth-unbalanced   Lloyd     vs BPS-2PLS  ARI 0.9418  NMI 0.9210  labels changed 17
+  synth-unbalanced   D-LO      vs Min-D-LO  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-unbalanced   D-LO      vs BPS-2PLS  ARI 1.0000  NMI 1.0000  labels changed 0
+  synth-unbalanced   Min-D-LO  vs BPS-2PLS  ARI 1.0000  NMI 1.0000  labels changed 0
+  Yale               Lloyd     vs D-LO      ARI 0.5962  NMI 0.7700  labels changed 42
+  Yale               Lloyd     vs Min-D-LO  ARI 0.5701  NMI 0.7957  labels changed 40
+  Yale               Lloyd     vs BPS-2PLS  ARI 0.4688  NMI 0.7454  labels changed 48
+  Yale               D-LO      vs Min-D-LO  ARI 0.6219  NMI 0.8081  labels changed 44
+  Yale               D-LO      vs BPS-2PLS  ARI 0.6554  NMI 0.8170  labels changed 43
+  Yale               Min-D-LO  vs BPS-2PLS  ARI 0.8366  NMI 0.9207  labels changed 12
+  ORL                Lloyd     vs D-LO      ARI 0.7698  NMI 0.8874  labels changed 68
+  ORL                Lloyd     vs Min-D-LO  ARI 0.7341  NMI 0.8789  labels changed 83
+  ORL                Lloyd     vs BPS-2PLS  ARI 0.7041  NMI 0.8648  labels changed 93
+  ORL                D-LO      vs Min-D-LO  ARI 0.8384  NMI 0.9246  labels changed 64
+  ORL                D-LO      vs BPS-2PLS  ARI 0.8034  NMI 0.9090  labels changed 73
+  ORL                Min-D-LO  vs BPS-2PLS  ARI 0.9504  NMI 0.9753  labels changed 13
+  USPS-1000          Lloyd     vs D-LO      ARI 0.7614  NMI 0.8042  labels changed 121
+  USPS-1000          Lloyd     vs Min-D-LO  ARI 0.8905  NMI 0.8936  labels changed 52
+  USPS-1000          Lloyd     vs BPS-2PLS  ARI 0.7405  NMI 0.7898  labels changed 133
+  USPS-1000          D-LO      vs Min-D-LO  ARI 0.8323  NMI 0.8728  labels changed 84
+  USPS-1000          D-LO      vs BPS-2PLS  ARI 0.9648  NMI 0.9646  labels changed 15
+  USPS-1000          Min-D-LO  vs BPS-2PLS  ARI 0.8246  NMI 0.8682  labels changed 89
+  COIL20             Lloyd     vs D-LO      ARI 0.8330  NMI 0.9221  labels changed 131
+  COIL20             Lloyd     vs Min-D-LO  ARI 0.8330  NMI 0.9221  labels changed 131
+  COIL20             Lloyd     vs BPS-2PLS  ARI 0.8035  NMI 0.9016  labels changed 171
+  COIL20             D-LO      vs Min-D-LO  ARI 1.0000  NMI 1.0000  labels changed 0
+  COIL20             D-LO      vs BPS-2PLS  ARI 0.9584  NMI 0.9666  labels changed 50
+  COIL20             Min-D-LO  vs BPS-2PLS  ARI 0.9584  NMI 0.9666  labels changed 50
+  MNIST-2000         Lloyd     vs D-LO      ARI 0.9648  NMI 0.9597  labels changed 34
+  MNIST-2000         Lloyd     vs Min-D-LO  ARI 0.9648  NMI 0.9597  labels changed 34
+  MNIST-2000         Lloyd     vs BPS-2PLS  ARI 0.9068  NMI 0.9111  labels changed 87
+  MNIST-2000         D-LO      vs Min-D-LO  ARI 1.0000  NMI 1.0000  labels changed 0
+  MNIST-2000         D-LO      vs BPS-2PLS  ARI 0.9396  NMI 0.9470  labels changed 54
+  MNIST-2000         Min-D-LO  vs BPS-2PLS  ARI 0.9396  NMI 0.9470  labels changed 54
+
+Optimality certificates (first initialisation of each dataset):
+  D-local (no improving one-point move): 27/36 ok
+    FAILED (D-local): {'dataset': 'synth-2d-hard', 'method': 'Lloyd', 'wcss': 309.2779475145579, 'max_one_point_gain': 0.04307051306049292, 'd_local_ok': False, 'max_two_point_gain': 0.112798760543382, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'synth-10d-hard', 'method': 'Lloyd', 'wcss': 4747.171944687943, 'max_one_point_gain': 0.21686656056941356, 'd_local_ok': False, 'max_two_point_gain': 0.5170371259656648, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'synth-aniso-hard', 'method': 'Lloyd', 'wcss': 5617.259592267605, 'max_one_point_gain': 0.33522310362961605, 'd_local_ok': False, 'max_two_point_gain': 0.6022596148571964, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'synth-unbalanced', 'method': 'Lloyd', 'wcss': 3149.5407882228997, 'max_one_point_gain': 0.03165703247418872, 'd_local_ok': False, 'max_two_point_gain': 0.0715422605482523, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'Yale', 'method': 'Lloyd', 'wcss': 3318.6281266370893, 'max_one_point_gain': 6.504367849972091, 'd_local_ok': False, 'max_two_point_gain': 9.892685116538686, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'ORL', 'method': 'Lloyd', 'wcss': 3001.026916924711, 'max_one_point_gain': 5.050220404739175, 'd_local_ok': False, 'max_two_point_gain': 15.232078580887563, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'USPS-1000', 'method': 'Lloyd', 'wcss': 22346.452932602322, 'max_one_point_gain': 0.8116033228454924, 'd_local_ok': False, 'max_two_point_gain': 2.0895389954699084, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'COIL20', 'method': 'Lloyd', 'wcss': 32432.825897517887, 'max_one_point_gain': 1.5260141619131673, 'd_local_ok': False, 'max_two_point_gain': 2.9531309816538425, 'two_point_local_ok': False}
+    FAILED (D-local): {'dataset': 'MNIST-2000', 'method': 'Lloyd', 'wcss': 76541.12087634372, 'max_one_point_gain': 0.5631665709580815, 'd_local_ok': False, 'max_two_point_gain': 1.1443389995965703, 'two_point_local_ok': False}
+  two-point local (no improving two-point move): 14/36 ok
+    not two-point local: synth-2d-hard  Lloyd      residual gain = 0.112799
+    not two-point local: synth-10d-hard Lloyd      residual gain = 0.517037
+    not two-point local: synth-10d-hard Min-D-LO   residual gain = 0.24751
+    not two-point local: synth-aniso-hard Lloyd      residual gain = 0.60226
+    not two-point local: synth-aniso-hard D-LO       residual gain = 0.0862789
+    not two-point local: synth-aniso-hard Min-D-LO   residual gain = 0.0862789
+    not two-point local: synth-unbalanced Lloyd      residual gain = 0.0715423
+    not two-point local: Yale           Lloyd      residual gain = 9.89269
+    not two-point local: Yale           D-LO       residual gain = 1.25908
+    not two-point local: Yale           Min-D-LO   residual gain = 1.08696
+    not two-point local: ORL            Lloyd      residual gain = 15.2321
+    not two-point local: ORL            D-LO       residual gain = 2.68344
+    not two-point local: ORL            Min-D-LO   residual gain = 5.71742
+    not two-point local: USPS-1000      Lloyd      residual gain = 2.08954
+    not two-point local: USPS-1000      D-LO       residual gain = 0.291102
+    not two-point local: USPS-1000      Min-D-LO   residual gain = 0.278035
+    not two-point local: COIL20         Lloyd      residual gain = 2.95313
+    not two-point local: COIL20         D-LO       residual gain = 0.506266
+    not two-point local: COIL20         Min-D-LO   residual gain = 0.506266
+    not two-point local: MNIST-2000     Lloyd      residual gain = 1.14434
+    not two-point local: MNIST-2000     D-LO       residual gain = 0.117223
+    not two-point local: MNIST-2000     Min-D-LO   residual gain = 0.117223
+  (the two-point residual of the D-local methods is exactly the gap that the two-point check closes)
+
+results written to C:\Users\xlhzn\Desktop\Study\Information Geometry\Final\outputs\results
+EXIT=0

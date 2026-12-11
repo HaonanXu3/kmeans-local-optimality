@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+title: "Local optimality of k-means: Lloyd vs. one-point (D-local) vs. two-point (BPS-2PLS)"
+message: "If you use this software or the results, please cite the papers listed below."
+type: software
+authors:
+  - name: "X3Jake"
+repository-code: "https://github.com/X3Jake/kmeans-local-optimality"
+license: MIT
+version: 1.0.0
+date-released: "2026-11-30"
+keywords:
+  - k-means
+  - local optimality
+  - D-local optimality
+  - two-point local optimality
+  - boundary-point screening
+abstract: >-
+  A reproducible study of how far the output of Lloyd's algorithm is from a locally optimal
+  clustering, comparing one-point (D-local) and two-point (BPS-2PLS) local optimality on
+  synthetic and real data, with brute-force verification of every closed-form gain.
+references:
+  - authors: "Selim, S. Z. and Ismail, M. A."
+    title: "K-means-type algorithms: A generalized convergence theorem and characterization of local optimality"
+    journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+    volume: 6
+    issue: 1
+    year: 1984
+  - authors: "Li, M. and Metel, M. R. and Takeda, A."
+    title: "Modified K-means Algorithm with Local Optimality Guarantees"
+    collection: "Proceedings of the 42nd International Conference on Machine Learning"
+    series: "Proceedings of Machine Learning Research"
+    volume: 267
+    year: 2025
+  - authors: "Lyu, W. and Xiao, X. and Jia, Y."
+    title: "Two-Point Local Optimality in K-Means via Boundary-Point Screening"
+    year: 2026
+    archive: "arXiv"
+    arxiv: "2610.06182"
